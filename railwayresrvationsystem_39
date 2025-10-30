@@ -1,0 +1,100 @@
+import sqlite3
+
+db_name = 'railway_reservation.db'
+
+
+def display_routes(routes):
+    """Displays a list of routes in a readable format."""
+    if not routes:
+        print("No routes found.")
+        return
+
+    print("\nAvailable Routes:")
+    print("-" * 80)
+    print(f"{'ID':<5} {'Train Number':<15} {'Train Name':<15} {'Origin':<15} {'Destination':<15} {'Departure':<10} {'Arrival':<10}")
+    print("-" * 80)
+    for route in routes:
+        route_id, train_number, train_name, origin, destination, departure, arrival = route
+        print(f"{route_id:<5} {train_number:<15} {train_name:<15} {origin:<15} {destination:<15} {departure:<10} {arrival:<10}")
+    print("-" * 80)
+
+
+def display_available_seats(route_id):
+    """Displays the available seats for a given route."""
+    available_seats = get_available_seats(route_id)
+    print(f"Available seats on route {route_id}: {available_seats}")
+
+
+def railway_cli():
+    """Basic command-line interface for the railway reservation system."""
+    print("Welcome to the Railway Reservation System CLI!")
+
+    while True:
+        print("\nOptions:")
+        print("1. Add Train")
+        print("2. Add Route")
+        print("3. Search Routes")
+        print("4. Make Reservation")
+        print("5. Cancel Reservation") 
+        print("6. View all Trains") 
+        print("7. View all Routes")  
+        print("8. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            train_number = input("Enter train number: ")
+            name = input("Enter train name: ")
+            capacity = int(input("Enter capacity: "))
+            add_train(train_number, name, capacity)
+
+        elif choice == '2':
+            train_number = input("Enter train number: ")
+            origin = input("Enter origin station name: ")
+            destination = input("Enter destination station name: ")
+            departure = input("Enter departure time (HH:MM): ")
+            arrival = input("Enter arrival time (HH:MM): ")
+            add_route(train_number, origin, destination, departure, arrival)
+
+        elif choice == '3':
+            origin = input("Enter origin station name: ")
+            destination = input("Enter destination station name: ")
+            found_routes = search_routes(origin, destination)
+            display_routes(found_routes)
+            if found_routes:
+                route_id_check = input("Enter Route ID to check available seats (or press Enter to skip): ")
+                if route_id_check:
+                    try:
+                        display_available_seats(int(route_id_check))
+                    except ValueError:
+                        print("Invalid Route ID.")
+
+
+        elif choice == '4':
+            route_id = int(input("Enter Route ID to make reservation: "))
+            passenger_name = input("Enter passenger name: ")
+            number_of_passengers = int(input("Enter number of passengers: "))
+            make_reservation(route_id, passenger_name, number_of_passengers)
+
+        elif choice == '5':
+            reservation_id = int(input("Enter Reservation ID to cancel: "))
+            cancel_reservation(reservation_id)
+
+        elif choice == '6':
+            print("\nAll Trains:")
+            for train in get_all_trains():
+                print(train)
+
+        elif choice == '7':
+            display_routes(get_all_routes())
+
+
+        elif choice == '8':
+            print("Exiting CLI. Goodbye!")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
+
+
+railway_cli()
